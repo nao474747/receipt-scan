@@ -40,6 +40,9 @@
   // （このページのままホーム画面に追加すると、アイコンから開くたびに設定が入る）。
   (function importFromHash() {
     if (!location.hash.includes('u=')) return;
+    // 同じリンクは1回だけ取り込む（設定画面で手直しした値を、アイコンから開くたびに上書きしない）
+    if (localStorage.getItem('rs.lastHash') === location.hash) return;
+    localStorage.setItem('rs.lastHash', location.hash);
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.get('u')) settings.url = p.get('u');
     if (p.get('t')) settings.token = p.get('t');
