@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="領収書スキャン" />
+  <meta name="theme-color" content="#111418" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="stylesheet" href="style.css" />
+  <title>領収書スキャン</title>
+</head>
+<body>
+  <!-- 開始画面（音とカメラの許可には、1回タップが必要） -->
+  <section id="start" class="start">
+    <h1>領収書スキャン</h1>
+    <p>カメラを向けたまま、領収書を置くたびに自動で取り込みます。</p>
+    <button id="btnStart" class="btn-primary">スキャンを始める</button>
+    <button id="btnSettings0" class="btn-link">設定</button>
+  </section>
+
+  <main id="app" class="app" hidden>
+    <div class="cam">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="flash" class="flash"></div>
+      <div class="cam-top">
+        <span id="counter" class="pill">0件</span>
+        <button id="btnAuto" class="pill pill-btn" aria-pressed="true">自動 ON</button>
+        <button id="btnSettings" class="pill pill-btn" aria-label="設定">設定</button>
+      </div>
+      <div id="hint" class="hint">領収書を置いてください</div>
+      <div class="still"><div id="stillBar" class="still-bar"></div></div>
+      <button id="btnShutter" class="shutter" aria-label="今すぐ撮る"></button>
+    </div>
+    <ul id="list" class="list" aria-live="polite"></ul>
+  </main>
+
+  <!-- 設定 -->
+  <dialog id="dlgSettings">
+    <form method="dialog" class="dlg">
+      <h2>設定</h2>
+      <label>受付URL（Apps Script のウェブアプリURL）
+        <input id="inUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" />
+      </label>
+      <label>合言葉（SHARED_TOKEN）
+        <input id="inToken" type="password" autocomplete="off" />
+      </label>
+      <p id="testResult" class="muted"></p>
+      <div class="row">
+        <button type="button" id="btnTest">接続テスト</button>
+        <button value="save" class="btn-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 修正 -->
+  <dialog id="dlgEdit">
+    <form method="dialog" class="dlg">
+      <h2>読み取り結果を直す</h2>
+      <img id="editImg" class="edit-img" alt="" />
+      <label>日付 <input id="edDate" placeholder="yyyy/mm/dd" inputmode="numeric" /></label>
+      <label>支払先 <input id="edPayee" /></label>
+      <label>金額（税込） <input id="edAmount" inputmode="numeric" /></label>
+      <div class="row">
+        <button value="cancel">やめる</button>
+        <button value="save" class="btn-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
