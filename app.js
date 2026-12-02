@@ -240,11 +240,21 @@
       }
       applyResult(item, res);
     } catch (e) {
-      fail(item, String(e && e.message || e), true);
+      fail(item, explain(e), true);
     } finally {
       item.inflight = false; active--;
       render(); save(); pump();
     }
+  }
+
+  // 通信エラーを、直し方が分かる言葉にする
+  function explain(e) {
+    const m = String(e && e.message || e);
+    if (/Load failed|Failed to fetch|NetworkError/i.test(m)) {
+      return navigator.onLine === false ? '電波がありません' : '受付につながりません（Apps Scriptの公開設定「全員」を確認）';
+    }
+    if (/JSON|Unexpected token|SyntaxError/i.test(m)) return '受付から想定外の返事（デプロイを「新バージョン」で出し直す）';
+    return m;
   }
 
   function fail(item, msg, retry) {
@@ -378,7 +388,7 @@
       });
       const j = await r.json();
       out.textContent = j.ok ? 'つながりました ✓' : (j.error === 'unauthorized' ? '合言葉が違います' : 'エラー：' + j.error);
-    } catch (e) { out.textContent = 'つながりません：' + (e.message || e); }
+    } catch (e) { out.textContent = explain(e); }
   });
 
   let toastTimer = 0;
