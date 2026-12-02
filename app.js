@@ -89,6 +89,7 @@
     $('#start').hidden = true;
     $('#app').hidden = false;
     keepAwake();
+    setHint(auto ? "idle" : "manual");
     render();
     setInterval(tick, TICK_MS);
   }
@@ -104,7 +105,7 @@
   });
 
   // ---- 自動撮影の判定 ----
-  let auto = true;
+  let auto = false; // 既定はOFF（丸ボタンで撮影）。上の「自動」で切り替え
   $('#btnAuto').addEventListener('click', () => {
     auto = !auto;
     $('#btnAuto').setAttribute('aria-pressed', String(auto));
@@ -163,7 +164,7 @@
 
   const HINTS = {
     idle: '領収書を置いてください', moving: '動いています…', steady: 'そのまま…',
-    same: '撮影済み — 次の領収書へ', manual: '自動OFF：ボタンで撮影',
+    same: '撮影済み — 次の領収書へ', manual: '下の丸ボタンで撮影',
   };
   let hintKey = '';
   function setHint(k) { if (k !== hintKey) { hintKey = k; hintEl.textContent = HINTS[k]; } }
