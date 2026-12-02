@@ -35,14 +35,20 @@
     get token() { return localStorage.getItem('rs.token') || ''; },
     set token(v) { localStorage.setItem('rs.token', v.trim()); },
   };
-  // 設定用リンク  …/#u=<URL>&t=<合言葉>  で開くと保存して、アドレスから消す
+  // 設定用リンク  …/#u=<URL>&t=<合言葉>  で開くと保存する。
+  // iPhoneはホーム画面のアプリとSafariで保存領域が別なので、リンクはアドレスに残す
+  // （このページのままホーム画面に追加すると、アイコンから開くたびに設定が入る）。
   (function importFromHash() {
     if (!location.hash.includes('u=')) return;
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.get('u')) settings.url = p.get('u');
     if (p.get('t')) settings.token = p.get('t');
-    history.replaceState(null, '', location.pathname + location.search);
   })();
+  // Safariで開いているときは、ホーム画面への追加を案内する
+  if (!navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /iPhone|iPad/.test(navigator.userAgent)) {
+    const tip = document.getElementById('a2hs');
+    if (tip) tip.hidden = false;
+  }
 
   // ---- 一覧（端末内に最新100件を保持） ----
   /** @type {Array<{id:string,status:string,thumb:string,image?:string,res?:any,tries:number,err?:string,sig?:Float32Array,at:number}>} */
